@@ -50,6 +50,18 @@ PORT=8080 node server/index.js
 
 注意：`*.workers.dev` 默认域名在中国大陆经常无法直连，请使用已接入 Cloudflare 的自定义域名；Cloudflare 免费节点在大陆的访问速度一般，对稳定性要求高时再考虑方案二的香港/海外轻量服务器。
 
+### 方案零点五：GitHub Codespaces（免费额度、免服务器、免绑卡，临时约玩可用）
+
+仓库已带 `.devcontainer/` 配置：Codespace 启动时会自动运行 `node server/index.js` 并转发 3000 端口。
+
+1. 打开 [codespaces.new/ttt11www/duo-arena](https://codespaces.new/ttt11www/duo-arena) 创建 Codespace（免费账号每月 120 核时，2 核机器大约 60 小时）。
+2. 等 1~2 分钟初始化完成；如果没有自动启动，在终端执行 `bash .devcontainer/start.sh`。
+3. 在 **Ports（端口）** 面板找到 3000 → 右键 → **Port Visibility → Public**（也可在终端执行 `gh codespace ports visibility 3000:public -c "$CODESPACE_NAME"`）。
+4. 复制 3000 端口的 `https://<codespace-name>-3000.app.github.dev` 地址发给对方，手机浏览器打开即可；电脑可以完全关机。
+5. 玩完在 https://github.com/codespaces 点 **Stop** 节省额度；约 30 分钟无操作会自动停止，下次 **Resume** 后确认 3000 端口仍是 Public。
+
+注意：Codespace 停止后地址打不开，玩之前先 Resume；公开端口意味着拿到网址的人都能访问，房间码仍能防止陌生人进入对局。
+
 ### 方案一：Render 免费 Web Service（零成本，推荐先试）
 
 1. 把 `duo-arena` 整个文件夹推到一个 GitHub 仓库（私有仓库也可以）。
