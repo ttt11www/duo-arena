@@ -1,0 +1,11 @@
+{
+  "name": "duo-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "双人联机五合一：卡牌对战、大富翁、英雄vs地牢主、猫鼠、设局vs破局",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/smoke.js"
+  }
+}
