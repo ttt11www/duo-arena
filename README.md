@@ -56,7 +56,7 @@ PORT=8080 node server/index.js
 
 1. 打开 [codespaces.new/ttt11www/duo-arena](https://codespaces.new/ttt11www/duo-arena) 创建 Codespace（免费账号每月 120 核时，2 核机器大约 60 小时）。
 2. 等 1~2 分钟初始化完成；如果没有自动启动，在终端执行 `bash .devcontainer/start.sh`。
-3. 在 **Ports（端口）** 面板找到 3000 → 右键 → **Port Visibility → Public**（也可在终端执行 `gh codespace ports visibility 3000:public -c "$CODESPACE_NAME"`）。
+3. 启动脚本会自动尝试把 3000 端口设为 Public，并在终端打印 `[duo-arena] 公网地址：https://<codespace-name>-3000.app.github.dev`。如果没自动成功，在 **Ports（端口）** 面板找到 3000 → 右键 → **Port Visibility → Public**（也可在终端执行 `gh codespace ports visibility 3000:public -c "$CODESPACE_NAME"`）。
 4. 复制 3000 端口的 `https://<codespace-name>-3000.app.github.dev` 地址发给对方，手机浏览器打开即可；电脑可以完全关机。
 5. 玩完在 https://github.com/codespaces 点 **Stop** 节省额度；约 30 分钟无操作会自动停止，下次 **Resume** 后确认 3000 端口仍是 Public。
 
