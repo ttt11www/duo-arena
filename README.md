@@ -40,6 +40,16 @@ PORT=8080 node server/index.js
 
 服务器就是程序本身，只要它跑在互联网上的一台机器里，手机打开网址就能玩，和家里的电脑没关系。代码已经适配云平台：监听 `0.0.0.0`、读取 `PORT` 环境变量、前端自动按 `https` 走 `wss`。
 
+### 方案零：Cloudflare Workers 免费版（无需服务器、无需绑卡，推荐）
+
+代码已改造成 **Cloudflare Worker + Durable Object** 版本（在 `worker/` 目录），静态页面和 5 个游戏逻辑全部内嵌，账号免费额度即可运行：
+
+- **网页部署（最简单）**：Cloudflare Dashboard → **Workers & Pages** → **Create** → 连接 GitHub 仓库 `ttt11www/duo-arena` → 自动读取根目录 `wrangler.toml` 部署。然后在 Worker 的 **Settings → Domains & Routes** 添加自定义域名（如 `play.你的域名.com`），按提示把域名注册商（阿里云）处的 **DNS 服务器（NS）** 改成 Cloudflare 给出的两个 NS，等生效后即可用 `https://play.你的域名.com` 访问。
+- **脚本部署**：设置 `CF_API_TOKEN` 后执行 `node worker/deploy.mjs --hostname play.你的域名.com`，脚本会自动打包、上传、绑定自定义域名并做健康检查（详见 `worker/deploy.mjs` 头部注释）。
+- 本地验证 Worker 代码：`node worker/build.mjs && node test/worker-smoke.mjs`。
+
+注意：`*.workers.dev` 默认域名在中国大陆经常无法直连，请使用已接入 Cloudflare 的自定义域名；Cloudflare 免费节点在大陆的访问速度一般，对稳定性要求高时再考虑方案二的香港/海外轻量服务器。
+
 ### 方案一：Render 免费 Web Service（零成本，推荐先试）
 
 1. 把 `duo-arena` 整个文件夹推到一个 GitHub 仓库（私有仓库也可以）。
@@ -82,7 +92,11 @@ duo-arena/
 │  ├─ ws.js             # 手写 RFC6455 WebSocket（零依赖）
 │  └─ games/            # 5 个游戏的权威逻辑（服务端校验）
 ├─ public/              # 手机端页面（HTML/CSS/JS，直接由服务器托管）
-└─ test/smoke.js        # 冒烟测试：两个客户端跑通 5 个游戏
+├─ worker/              # Cloudflare Workers 版（worker.template.js / build.mjs / worker.js / deploy.mjs）
+├─ wrangler.toml        # Cloudflare Workers 配置（Durable Object 绑定 + SQLite 迁移）
+└─ test/
+   ├─ smoke.js          # 冒烟测试：两个客户端跑通 5 个游戏
+   └─ worker-smoke.mjs  # Worker 版冒烟测试
 ```
 
 ## 测试
@@ -92,6 +106,8 @@ node test/smoke.js
 ```
 
 会自动开一个 3999 端口的临时服务，两个 WebSocket 客户端依次跑通卡牌、大富翁、英雄vs地牢主、猫鼠、设局vs破局，输出 `ALL SMOKE TESTS PASSED`。
+
+Worker 版：`node worker/build.mjs` 先打包，再 `node test/worker-smoke.mjs` 用模拟的 WebSocket 驱动 Worker 逻辑，检查静态资源、房间、隐藏手牌、断线重连、离开判负。
 
 ## 说明与限制
 
